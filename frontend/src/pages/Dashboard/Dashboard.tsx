@@ -64,6 +64,7 @@ const Dashboard: React.FC = () => {
             defaultValue={currentStock}
           />
           <Button 
+            type="primary"
             icon={<ReloadOutlined />} 
             onClick={() => fetchData(currentStock)}
             loading={loading}
@@ -90,9 +91,10 @@ const Dashboard: React.FC = () => {
             <Card title="📊 股票概览">
               {stockData ? (
                 <Statistic
-                  title="最新价格"
+                  title={`最新价格 (${currentStock})`}
                   value={stockData.data?.close?.[stockData.data.close.length - 1]?.toFixed(2) || '--'}
                   prefix={<ArrowUpOutlined />}
+                  suffix="USD"
                 />
               ) : (
                 <div>暂无数据</div>
@@ -115,18 +117,23 @@ const Dashboard: React.FC = () => {
           </Col>
 
           <Col xs={24} md={8}>
-            <Card title="🏥 系统状态">
+            <Card title="⚡ 系统状态">
               <Statistic
                 title="API状态"
                 value="正常"
-                valueStyle={{ color: '#3f8600' }}
+                valueStyle={{ color: '#52c41a' }}
               />
             </Card>
           </Col>
 
           <Col span={24}>
             <Card title="📈 价格走势">
-              <div style={{ height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ 
+                height: 300, 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center' 
+              }}>
                 价格图表区域
               </div>
             </Card>

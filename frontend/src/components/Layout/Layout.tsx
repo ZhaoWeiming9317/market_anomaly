@@ -56,19 +56,24 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         trigger={null}
         collapsible
         collapsed={collapsed}
-        style={{ background: '#fff', boxShadow: '2px 0 8px rgba(0,0,0,0.1)' }}
+        style={{ 
+          background: '#ffffff', 
+          boxShadow: '2px 0 8px rgba(0, 0, 0, 0.1)',
+          borderRight: '1px solid #d9d9d9'
+        }}
       >
         <div style={{ 
           display: 'flex', 
           alignItems: 'center', 
           justifyContent: 'center',
           height: 64,
-          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-          color: 'white',
+          background: '#ffffff',
+          color: '#333333',
           fontWeight: 600,
-          fontSize: 18
+          fontSize: 18,
+          borderBottom: '1px solid #d9d9d9'
         }}>
-          🧠 {!collapsed && '行为金融分析'}
+          📊 {!collapsed && '行为金融分析'}
         </div>
         
         <Menu
@@ -83,9 +88,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       
       <AntLayout>
         <Header style={{ 
-          background: '#fff', 
+          background: '#ffffff', 
           padding: '0 24px', 
-          borderBottom: '1px solid #f0f0f0',
+          borderBottom: '1px solid #d9d9d9',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between'
@@ -96,7 +101,11 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
               onClick={() => setCollapsed(!collapsed)}
             />
-            <Title level={4} style={{ margin: 0, color: '#262626' }}>
+            <Title level={4} style={{ 
+              margin: 0, 
+              color: '#333333',
+              fontWeight: 600
+            }}>
               {menuItems.find(item => item.key === location.pathname)?.label || '仪表盘'}
             </Title>
           </div>
@@ -104,7 +113,11 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           <Avatar icon={<UserOutlined />} />
         </Header>
         
-        <Content style={{ padding: 24, background: '#f0f2f5' }}>
+        <Content style={{ 
+          padding: 24, 
+          background: '#fafafa',
+          minHeight: 'calc(100vh - 64px)'
+        }}>
           {children}
         </Content>
       </AntLayout>
