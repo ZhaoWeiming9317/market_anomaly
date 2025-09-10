@@ -1,7 +1,18 @@
 import React from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
-const StockChart = ({ data, title = "股价走势" }) => {
+interface ChartDataPoint {
+  date: string;
+  close: number;
+  volume: number;
+}
+
+interface StockChartProps {
+  data?: ChartDataPoint[];
+  title?: string;
+}
+
+const StockChart: React.FC<StockChartProps> = ({ data, title = "股价走势" }) => {
   if (!data || data.length === 0) {
     return (
       <div style={{ 

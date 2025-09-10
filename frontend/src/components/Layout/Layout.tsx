@@ -3,7 +3,7 @@ import { Layout as AntLayout, Menu, Button, Typography, Avatar, Dropdown } from 
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   DashboardOutlined,
-  BrainOutlined,
+  BuildOutlined,
   BarChartOutlined,
   LineChartOutlined,
   MenuFoldOutlined,
@@ -14,7 +14,11 @@ import {
 const { Header, Sider, Content } = AntLayout;
 const { Title } = Typography;
 
-const Layout = ({ children }) => {
+interface LayoutProps {
+  children: React.ReactNode;
+}
+
+const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [collapsed, setCollapsed] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -27,7 +31,7 @@ const Layout = ({ children }) => {
     },
     {
       key: '/behavior',
-      icon: <BrainOutlined />,
+      icon: <BuildOutlined />,
       label: '行为分析',
     },
     {
@@ -42,7 +46,7 @@ const Layout = ({ children }) => {
     },
   ];
 
-  const handleMenuClick = ({ key }) => {
+  const handleMenuClick = ({ key }: { key: string }) => {
     navigate(key);
   };
 

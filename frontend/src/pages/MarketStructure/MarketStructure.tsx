@@ -8,18 +8,19 @@ import {
   TrophyOutlined
 } from '@ant-design/icons';
 import { marketAPI } from '../../services/api';
+import { StockStructure, ShareholderData, DragonTigerData } from '../../types/api';
 
 const { Search } = Input;
 
-const MarketStructure = () => {
-  const [loading, setLoading] = useState(false);
-  const [currentStock, setCurrentStock] = useState('TSLA');
-  const [structureData, setStructureData] = useState(null);
-  const [shareholderData, setShareholderData] = useState(null);
-  const [dragonTigerData, setDragonTigerData] = useState(null);
-  const [error, setError] = useState(null);
+const MarketStructure: React.FC = () => {
+  const [loading, setLoading] = useState<boolean>(false);
+  const [currentStock, setCurrentStock] = useState<string>('TSLA');
+  const [structureData, setStructureData] = useState<StockStructure | null>(null);
+  const [shareholderData, setShareholderData] = useState<ShareholderData | null>(null);
+  const [dragonTigerData, setDragonTigerData] = useState<DragonTigerData | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const fetchMarketData = async (symbol) => {
+  const fetchMarketData = async (symbol: string): Promise<void> => {
     try {
       setLoading(true);
       setError(null);
@@ -33,9 +34,9 @@ const MarketStructure = () => {
       setStructureData(structure);
       setShareholderData(shareholders);
       setDragonTigerData(dragonTiger);
-    } catch (err) {
+    } catch (err: any) {
       console.error('获取市场结构失败:', err);
-      setError(err.message || '市场结构获取失败');
+      setError(err.detail || err.message || '市场结构获取失败');
     } finally {
       setLoading(false);
     }
@@ -45,7 +46,7 @@ const MarketStructure = () => {
     fetchMarketData(currentStock);
   }, []);
 
-  const handleSearch = (value) => {
+  const handleSearch = (value: string): void => {
     if (value.trim()) {
       setCurrentStock(value.trim().toUpperCase());
       fetchMarketData(value.trim().toUpperCase());
@@ -57,19 +58,19 @@ const MarketStructure = () => {
       title: '股票代码',
       dataIndex: 'symbol',
       key: 'symbol',
-      render: (text) => <Tag color="blue">{text}</Tag>
+      render: (text: string) => <Tag color="blue">{text}</Tag>
     },
     {
       title: '股东户数',
       dataIndex: 'shareholder_count',
       key: 'shareholder_count',
-      render: (count) => count ? count.toLocaleString() : '--'
+      render: (count: number) => count ? count.toLocaleString() : '--'
     },
     {
       title: '变化率',
       dataIndex: 'change_rate',
       key: 'change_rate',
-      render: (rate) => {
+      render: (rate: number) => {
         if (!rate) return '--';
         const color = rate > 0 ? 'green' : 'red';
         return <span style={{ color }}>{rate > 0 ? '+' : ''}{(rate * 100).toFixed(2)}%</span>;
@@ -79,7 +80,7 @@ const MarketStructure = () => {
       title: '户均持股',
       dataIndex: 'avg_holding',
       key: 'avg_holding',
-      render: (holding) => holding ? `${holding.toLocaleString()}股` : '--'
+      render: (holding: number) => holding ? `${holding.toLocaleString()}股` : '--'
     }
   ];
 
@@ -88,7 +89,7 @@ const MarketStructure = () => {
       title: '股票代码',
       dataIndex: 'symbol',
       key: 'symbol',
-      render: (text) => <Tag color="blue">{text}</Tag>
+      render: (text: string) => <Tag color="blue">{text}</Tag>
     },
     {
       title: '席位名称',
@@ -100,19 +101,19 @@ const MarketStructure = () => {
       title: '买入金额',
       dataIndex: 'buy_amount',
       key: 'buy_amount',
-      render: (amount) => amount ? `¥${(amount / 10000).toFixed(2)}万` : '--'
+      render: (amount: number) => amount ? `¥${(amount / 10000).toFixed(2)}万` : '--'
     },
     {
       title: '卖出金额',
       dataIndex: 'sell_amount',
       key: 'sell_amount',
-      render: (amount) => amount ? `¥${(amount / 10000).toFixed(2)}万` : '--'
+      render: (amount: number) => amount ? `¥${(amount / 10000).toFixed(2)}万` : '--'
     },
     {
       title: '净买入',
       dataIndex: 'net_amount',
       key: 'net_amount',
-      render: (net) => {
+      render: (net: number) => {
         if (!net) return '--';
         const color = net > 0 ? 'green' : 'red';
         return <span style={{ color }}>¥{(net / 10000).toFixed(2)}万</span>;

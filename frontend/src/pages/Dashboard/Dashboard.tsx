@@ -1,37 +1,38 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Row, Col, Statistic, Spin, Alert, Input, Button, Space } from 'antd';
 import { 
-  TrendingUpOutlined, 
-  BrainOutlined, 
+  ArrowUpOutlined, 
+  BankOutlined, 
   SearchOutlined, 
   ReloadOutlined 
 } from '@ant-design/icons';
 import { systemAPI, stockAPI, behaviorAPI } from '../../services/api';
+import { StockData, HerdingAnalysis } from '../../types/api';
 
 const { Search } = Input;
 
-const Dashboard = () => {
-  const [loading, setLoading] = useState(false);
-  const [currentStock, setCurrentStock] = useState('TSLA');
-  const [stockData, setStockData] = useState(null);
-  const [behaviorData, setBehaviorData] = useState(null);
-  const [error, setError] = useState(null);
+const Dashboard: React.FC = () => {
+  const [loading, setLoading] = useState<boolean>(false);
+  const [currentStock, setCurrentStock] = useState<string>('TSLA');
+  const [stockData, setStockData] = useState<StockData | null>(null);
+  const [behaviorData, setBehaviorData] = useState<HerdingAnalysis | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const fetchData = async (symbol) => {
+  const fetchData = async (symbol: string): Promise<void> => {
     try {
       setLoading(true);
       setError(null);
       
       const [stock, behavior] = await Promise.all([
         stockAPI.getStockData(symbol, 30),
-        behaviorAPI.getHerdingAnalysis(symbol, 30)
+        behaviorAPI.getHerdingAnalysis(symbol, { analysis_period: 30 })
       ]);
       
       setStockData(stock);
       setBehaviorData(behavior);
-    } catch (err) {
+    } catch (err: any) {
       console.error('获取数据失败:', err);
-      setError(err.message || '数据获取失败');
+      setError(err.detail || err.message || '数据获取失败');
     } finally {
       setLoading(false);
     }
@@ -41,7 +42,7 @@ const Dashboard = () => {
     fetchData(currentStock);
   }, []);
 
-  const handleSearch = (value) => {
+  const handleSearch = (value: string): void => {
     if (value.trim()) {
       setCurrentStock(value.trim().toUpperCase());
       fetchData(value.trim().toUpperCase());
@@ -91,7 +92,7 @@ const Dashboard = () => {
                 <Statistic
                   title="最新价格"
                   value={stockData.data?.close?.[stockData.data.close.length - 1]?.toFixed(2) || '--'}
-                  prefix={<TrendingUpOutlined />}
+                  prefix={<ArrowUpOutlined />}
                 />
               ) : (
                 <div>暂无数据</div>
@@ -105,7 +106,7 @@ const Dashboard = () => {
                 <Statistic
                   title="羊群效应强度"
                   value={behaviorData.result.bias_level}
-                  prefix={<BrainOutlined />}
+                  prefix={<BankOutlined />}
                 />
               ) : (
                 <div>暂无数据</div>

@@ -1,24 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Row, Col, Spin, Alert, Input, Button, Space, Statistic, Progress, Descriptions } from 'antd';
 import { 
-  BrainOutlined, 
+  BankOutlined, 
   SearchOutlined, 
   ReloadOutlined,
   AimOutlined,
   TeamOutlined
 } from '@ant-design/icons';
 import { behaviorAPI } from '../../services/api';
+import { AnchoringAnalysis, HerdingAnalysis } from '../../types/api';
 
 const { Search } = Input;
 
-const BehaviorAnalysis = () => {
-  const [loading, setLoading] = useState(false);
-  const [currentStock, setCurrentStock] = useState('TSLA');
-  const [anchoringData, setAnchoringData] = useState(null);
-  const [herdingData, setHerdingData] = useState(null);
-  const [error, setError] = useState(null);
+const BehaviorAnalysis: React.FC = () => {
+  const [loading, setLoading] = useState<boolean>(false);
+  const [currentStock, setCurrentStock] = useState<string>('TSLA');
+  const [anchoringData, setAnchoringData] = useState<AnchoringAnalysis | null>(null);
+  const [herdingData, setHerdingData] = useState<HerdingAnalysis | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const fetchBehaviorData = async (symbol) => {
+  const fetchBehaviorData = async (symbol: string): Promise<void> => {
     try {
       setLoading(true);
       setError(null);
@@ -30,9 +31,9 @@ const BehaviorAnalysis = () => {
       
       setAnchoringData(anchoring);
       setHerdingData(herding);
-    } catch (err) {
+    } catch (err: any) {
       console.error('获取行为分析失败:', err);
-      setError(err.message || '行为分析获取失败');
+      setError(err.detail || err.message || '行为分析获取失败');
     } finally {
       setLoading(false);
     }
@@ -42,20 +43,20 @@ const BehaviorAnalysis = () => {
     fetchBehaviorData(currentStock);
   }, []);
 
-  const handleSearch = (value) => {
+  const handleSearch = (value: string): void => {
     if (value.trim()) {
       setCurrentStock(value.trim().toUpperCase());
       fetchBehaviorData(value.trim().toUpperCase());
     }
   };
 
-  const getAnchorStrengthColor = (strength) => {
+  const getAnchorStrengthColor = (strength: number): string => {
     if (strength >= 0.7) return '#ff4d4f';
     if (strength >= 0.4) return '#faad14';
     return '#52c41a';
   };
 
-  const getHerdingLevelColor = (level) => {
+  const getHerdingLevelColor = (level: string): string => {
     if (level === 'HIGH') return '#ff4d4f';
     if (level === 'MEDIUM') return '#faad14';
     return '#52c41a';
@@ -134,7 +135,7 @@ const BehaviorAnalysis = () => {
                       percent={(anchoringData.result.anchor_analysis.anchor_metrics?.anchor_strength || 0) * 100}
                       strokeColor={getAnchorStrengthColor(anchoringData.result.anchor_analysis.anchor_metrics?.anchor_strength || 0)}
                       showInfo={true}
-                      format={(percent) => `${(percent / 100).toFixed(2)}`}
+                        format={(percent?: number) => `${((percent || 0) / 100).toFixed(2)}`}
                     />
                   </div>
 
@@ -166,7 +167,7 @@ const BehaviorAnalysis = () => {
                 </div>
               ) : (
                 <div style={{ textAlign: 'center', padding: 40 }}>
-                  <BrainOutlined style={{ fontSize: 48, color: '#d9d9d9' }} />
+                  <BankOutlined style={{ fontSize: 48, color: '#d9d9d9' }} />
                   <div style={{ marginTop: 16 }}>暂无锚定偏差数据</div>
                 </div>
               )}
@@ -209,7 +210,7 @@ const BehaviorAnalysis = () => {
                       percent={(herdingData.result.bias_score || 0) * 100}
                       strokeColor={getHerdingLevelColor(herdingData.result.bias_level)}
                       showInfo={true}
-                      format={(percent) => `${(percent / 100).toFixed(2)}`}
+                        format={(percent?: number) => `${((percent || 0) / 100).toFixed(2)}`}
                     />
                   </div>
 
@@ -244,7 +245,7 @@ const BehaviorAnalysis = () => {
                       message="投资建议"
                       description={
                         <ul style={{ margin: 0, paddingLeft: 16 }}>
-                          {herdingData.result.recommendations.map((rec, index) => (
+                          {herdingData.result.recommendations.map((rec: string, index: number) => (
                             <li key={index}>{rec}</li>
                           ))}
                         </ul>

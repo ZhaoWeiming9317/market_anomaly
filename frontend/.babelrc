@@ -5,7 +5,8 @@
         "browsers": ["last 2 versions"]
       }
     }],
-    "@babel/preset-react"
+    "@babel/preset-react",
+    "@babel/preset-typescript"
   ]
 }
 

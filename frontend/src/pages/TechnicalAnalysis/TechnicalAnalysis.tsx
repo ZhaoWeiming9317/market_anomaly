@@ -4,28 +4,37 @@ import {
   LineChartOutlined, 
   SearchOutlined, 
   ReloadOutlined,
-  TrendingUpOutlined,
-  TrendingDownOutlined 
+  ArrowUpOutlined,
+  ArrowDownOutlined 
 } from '@ant-design/icons';
 import { stockAPI } from '../../services/api';
+import { TechnicalIndicators } from '../../types/api';
 
 const { Search } = Input;
 
-const TechnicalAnalysis = () => {
-  const [loading, setLoading] = useState(false);
-  const [currentStock, setCurrentStock] = useState('TSLA');
-  const [indicators, setIndicators] = useState(null);
-  const [error, setError] = useState(null);
+interface IndicatorRow {
+  key: string;
+  name: string;
+  value: number | string;
+  signal: 'BUY' | 'SELL' | 'HOLD';
+  description: string;
+}
 
-  const fetchIndicators = async (symbol) => {
+const TechnicalAnalysis: React.FC = () => {
+  const [loading, setLoading] = useState<boolean>(false);
+  const [currentStock, setCurrentStock] = useState<string>('TSLA');
+  const [indicators, setIndicators] = useState<TechnicalIndicators | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchIndicators = async (symbol: string): Promise<void> => {
     try {
       setLoading(true);
       setError(null);
       const data = await stockAPI.getTechnicalIndicators(symbol);
       setIndicators(data);
-    } catch (err) {
+    } catch (err: any) {
       console.error('获取技术指标失败:', err);
-      setError(err.message || '技术指标获取失败');
+      setError(err.detail || err.message || '技术指标获取失败');
     } finally {
       setLoading(false);
     }
@@ -35,18 +44,18 @@ const TechnicalAnalysis = () => {
     fetchIndicators(currentStock);
   }, []);
 
-  const handleSearch = (value) => {
+  const handleSearch = (value: string): void => {
     if (value.trim()) {
       setCurrentStock(value.trim().toUpperCase());
       fetchIndicators(value.trim().toUpperCase());
     }
   };
 
-  const renderTrendTag = (value) => {
-    if (value > 0.02) return <Tag color="green"><TrendingUpOutlined /> 强势上涨</Tag>;
+  const renderTrendTag = (value: number): JSX.Element => {
+    if (value > 0.02) return <Tag color="green"><ArrowUpOutlined /> 强势上涨</Tag>;
     if (value > 0) return <Tag color="lime">小幅上涨</Tag>;
     if (value > -0.02) return <Tag color="orange">小幅下跌</Tag>;
-    return <Tag color="red"><TrendingDownOutlined /> 显著下跌</Tag>;
+    return <Tag color="red"><ArrowDownOutlined /> 显著下跌</Tag>;
   };
 
   const columns = [
@@ -60,13 +69,13 @@ const TechnicalAnalysis = () => {
       title: '当前值',
       dataIndex: 'value',
       key: 'value',
-      render: (value) => typeof value === 'number' ? value.toFixed(4) : value,
+      render: (value: number | string) => typeof value === 'number' ? value.toFixed(4) : value,
     },
     {
       title: '信号',
       dataIndex: 'signal',
       key: 'signal',
-      render: (signal) => {
+      render: (signal: 'BUY' | 'SELL' | 'HOLD') => {
         const color = signal === 'BUY' ? 'green' : signal === 'SELL' ? 'red' : 'blue';
         return <Tag color={color}>{signal}</Tag>;
       },
@@ -78,7 +87,7 @@ const TechnicalAnalysis = () => {
     },
   ];
 
-  const getTableData = () => {
+  const getTableData = (): IndicatorRow[] => {
     if (!indicators?.technical_indicators) return [];
     
     const data = [];
@@ -90,7 +99,7 @@ const TechnicalAnalysis = () => {
         key: 'rsi',
         name: 'RSI',
         value: tech.rsi,
-        signal: tech.rsi > 70 ? 'SELL' : tech.rsi < 30 ? 'BUY' : 'HOLD',
+        signal: (tech.rsi > 70 ? 'SELL' : tech.rsi < 30 ? 'BUY' : 'HOLD') as 'BUY' | 'SELL' | 'HOLD',
         description: ' 相对强弱指数'
       });
     }
@@ -101,7 +110,7 @@ const TechnicalAnalysis = () => {
         key: 'macd',
         name: 'MACD',
         value: tech.macd,
-        signal: tech.macd > 0 ? 'BUY' : 'SELL',
+        signal: (tech.macd > 0 ? 'BUY' : 'SELL') as 'BUY' | 'SELL' | 'HOLD',
         description: 'Moving Average Convergence Divergence'
       });
     }
@@ -112,7 +121,7 @@ const TechnicalAnalysis = () => {
         key: 'bb',
         name: 'Bollinger',
         value: `${tech.bb_upper.toFixed(2)} / ${tech.bb_lower.toFixed(2)}`,
-        signal: 'HOLD',
+        signal: 'HOLD' as 'BUY' | 'SELL' | 'HOLD',
         description: '布林带上下轨'
       });
     }
